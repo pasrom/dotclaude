@@ -1,6 +1,6 @@
 # PreCompact snapshot hook
 
-Contents: [What it does](#what-it-does) | [What it deliberately does not do](#what-it-deliberately-does-not-do) | [Install](#install) | [Verify](#verify) | [Hook contract notes](#hook-contract-notes)
+Contents: [What it does](#what-it-does) | [What it deliberately does not do](#what-it-deliberately-does-not-do) | [Install](#install) | [Verify](#verify) | [The stdin read, and its limit](#the-stdin-read-and-its-limit) | [Hook contract notes](#hook-contract-notes)
 
 Claude Code fires a `PreCompact` hook right before a context compaction, for both
 the manual `/compact` command (matcher `manual`) and automatic compaction under
@@ -39,19 +39,24 @@ your summary's picture of the working tree.
 
 ## Install
 
-The skill directory is already symlinked to `~/.claude/skills/compact-prep/` by
-dotclaude's `install.sh`. Two manual steps remain, because the installer manages
-skills, not hooks:
+Neither install route registers hooks, so two manual steps remain:
 
-1. Make the script executable (once, in this repo):
+1. Put the script at a stable path. With dotclaude's `install.sh` the skill is
+   symlinked to `~/.claude/skills/compact-prep/`, and that path works as is. A
+   plugin install keeps the skill in a versioned cache directory that changes on
+   every update, so copy the script out first:
 
    ```bash
-   chmod +x ~/.claude/skills/compact-prep/scripts/compact-snapshot.sh
+   mkdir -p ~/.claude/hooks
+   cp <skill-dir>/scripts/compact-snapshot.sh ~/.claude/hooks/
    ```
+
+   The script is committed executable; no `chmod` is needed.
 
 2. Register the hook in `~/.claude/settings.json` (or the project's
    `.claude/settings.json`). No `matcher` key means it fires for both manual and
-   auto compaction, which is what you want:
+   auto compaction, which is what you want. Under a plugin install, point
+   `command` at the copy in `~/.claude/hooks/` instead:
 
    ```json
    {
@@ -86,7 +91,7 @@ substitution. With file descriptor 0 closed, `$(cat)` reads the substitution's
 own pipe and never returns, which would stall the compaction this hook must
 never block.
 
-The bound is five seconds, and it introduces a limit the original did not have:
+The bound is five seconds, and it has a cost:
 a payload still arriving after five seconds is lost. On the bash 3.2 that ships
 with macOS the partial input is discarded entirely, bash 4 and later keep the
 prefix. Either way the script falls back to its defaults and exits zero, so a
