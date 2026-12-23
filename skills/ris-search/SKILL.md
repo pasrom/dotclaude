@@ -26,7 +26,7 @@ https://www.ris.bka.gv.at/Ergebnis.wxe?Abfrage=Justiz&GZ=<URL-encoded GZ>&SucheN
 
 Example: `5 Ob 105/24p` → `GZ=5+Ob+105%2f24p`
 
-The result list contains links of form `/Dokumente/Justiz/JJT_YYYYMMDD_OGH.../...html` — fetch that next for the full decision.
+The result list contains links of form `/Dokumente/Justiz/JJT_YYYYMMDD_OGH.../...html`. Fetch that next for the full decision.
 
 ### 2. Keyword search in judicature (Justiz)
 
@@ -43,11 +43,11 @@ https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=<
 ```
 
 Gesetzesnummern für häufige Gesetze:
-- `10001622` — ABGB
-- `20001921` — WEG 2002
-- `10002296` — MRG
-- `10002062` — StGB
-- `10005387` — UGB
+- `10001622`: ABGB
+- `20001921`: WEG 2002
+- `10002296`: MRG
+- `10002062`: StGB
+- `10005387`: UGB
 
 Unknown Gesetzesnummer? Search title first:
 ```
@@ -77,9 +77,9 @@ Use this when you need many results programmatically. For ad-hoc reading, the we
 ## Tips
 
 - Geschäftszahlen encode the slash `/` as `%2f`, spaces as `+`.
-- Full-text decisions are usually under `/Dokumente/Justiz/JJT_...` — the `.html` version is easiest to parse.
-- "Rechtssätze" (RS-numbers, e.g. `RS0135294`) are extracted legal principles — useful to cite alongside the full decision.
-- For consolidated law, the displayed text is always "geltende Fassung" at the request date — note the "In Kraft seit" line.
+- Full-text decisions are usually under `/Dokumente/Justiz/JJT_...`; the `.html` version is easiest to parse.
+- "Rechtssätze" (RS-numbers, e.g. `RS0135294`) are extracted legal principles, useful to cite alongside the full decision.
+- For consolidated law, the displayed text is always "geltende Fassung" at the request date; note the "In Kraft seit" line.
 - If a Gesetzesnummer lookup fails, fall back to `Abfrage=Gesamtabfrage` with keywords.
 
 ## Limits
