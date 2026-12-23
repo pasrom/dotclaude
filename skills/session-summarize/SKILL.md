@@ -10,7 +10,7 @@ $ARGUMENTS
 
 ## What this skill does
 
-Claude Code stores every session as a JSONL file under `~/.claude/projects/<project-hash>/<session-id>.jsonl`. Each line is an event (user prompt, assistant message, tool call, system reminder, token usage). This skill parses those files and produces a readable summary — **without** reloading the full context (which would cost a cache miss for long sessions).
+Claude Code stores every session as a JSONL file under `~/.claude/projects/<project-hash>/<session-id>.jsonl`. Each line is an event (user prompt, assistant message, tool call, system reminder, token usage). This skill parses those files and produces a readable summary **without** reloading the full context (which would cost a cache miss for long sessions).
 
 ## When to use
 
@@ -21,10 +21,10 @@ Claude Code stores every session as a JSONL file under `~/.claude/projects/<proj
 
 ## How to use
 
-Run the helper script. It works on any JSONL session file:
+Run the helper script from this skill's directory (`<skill-dir>`; under a plugin install it is not `~/.claude/skills/`). It works on any JSONL session file:
 
 ```bash
-python3 ~/.claude/skills/session-summarize/summarize.py [SESSION_ID_OR_PATH]
+python3 <skill-dir>/summarize.py [SESSION_ID_OR_PATH]
 ```
 
 ### Argument forms
@@ -40,7 +40,7 @@ python3 ~/.claude/skills/session-summarize/summarize.py [SESSION_ID_OR_PATH]
 The script prints a markdown summary containing:
 - Session metadata: start/end time, duration, project cwd, git branch, model(s) used, Claude Code version
 - Turn count (user / assistant / tool calls)
-- **Token & cost breakdown** — input, output, 5m cache writes, 1h cache writes, cache reads, plus an estimated cost in USD based on current Opus/Sonnet/Haiku pricing
+- **Token & cost breakdown**: input, output, 5m cache writes, 1h cache writes, cache reads, plus an estimated cost in USD from the price table hardcoded in `summarize.py` (Opus, Sonnet and Haiku families; any other model is priced as Sonnet), so treat it as approximate
 - All user prompts (so you can see what was asked)
 - Tool-call summary grouped by tool name with counts
 - Files touched (from Edit/Write/Read tool calls)
@@ -49,9 +49,9 @@ The script prints a markdown summary containing:
 ## Typical flow
 
 1. User: "Was lief gestern in der Session?"
-2. Run `python3 ~/.claude/skills/session-summarize/summarize.py list` to find the session
+2. Run `python3 <skill-dir>/summarize.py list` to find the session
 3. Run it again with the session ID to get the full summary
-4. Present the summary, and — if the user is thinking about resuming — mention the estimated resume cost (same as the last turn's `cache_creation + input` tokens if resumed after cache expiry)
+4. Present the summary, and, if the user is thinking about resuming, mention the estimated resume cost (same as the last turn's `cache_creation + input` tokens if resumed after cache expiry)
 
 ## Notes on cost estimation
 
@@ -62,4 +62,4 @@ The script prints a markdown summary containing:
 ## Limitations
 
 - Tool results in the JSONL reflect what was sent to the API (may be truncated for large outputs). Original file contents on disk are not stored.
-- If the user ran with a custom `CLAUDE_CONFIG_DIR`, the script falls back to `$CLAUDE_CONFIG_DIR/projects/` — honor that env var.
+- The script searches `$CLAUDE_CONFIG_DIR/projects/` when that variable is set, and always `~/.claude/projects/`. A session kept under another config directory is reached by passing its `.jsonl` path.
