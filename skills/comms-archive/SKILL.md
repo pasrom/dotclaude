@@ -1,6 +1,6 @@
 ---
 name: comms-archive
-description: Archive Outlook emails and Teams messages as a daily summary in the knowledge base. Requires Microsoft 365 MCP connector.
+description: Archive the user's own Outlook emails and Teams messages from the last day (or last N days) as one daily summary file in a `comms/` folder of the current knowledge-base repository, filtered for noise and clustered by topic with decisions, action items and meetings. Requires the Microsoft 365 MCP connector. Use when the user wants a daily communications digest or archive. Not for filing individual messages into a customer folder.
 argument-hint: "[days back, e.g. '2' for last 2 days] (default: today)"
 ---
 
@@ -61,7 +61,7 @@ If the user confirms, proceed:
 - Outlook: `outlook_email_search` with `afterDateTime`, `limit: 50`
 - Teams: `chat_message_search` with `query: '*'`, `afterDateTime`, `limit: 50`
 
-If a source returns exactly `limit` (50) results, more likely exist for that window — note the truncation in the summary so a busy day isn't silently under-archived.
+If a source returns exactly `limit` (50) results, more likely exist for that window; note the truncation in the summary so a busy day isn't silently under-archived.
 
 ### 4. Deduplicate
 
@@ -95,9 +95,13 @@ Suggest additional filters to the user based on what looks like noise in the fet
 
 For each relevant email, use `read_resource` to get full body. Strip HTML signatures, legal disclaimers, and meeting join links.
 
-### 7. Cluster and write summary
+### 7. Cluster and confirm
 
-Group messages by topic/theme. Write to `comms/YYYY-MM-DD-daily.md`.
+Group messages by topic/theme. Show the user a brief overview of the topics found and ask for confirmation. Write nothing before the user confirms.
+
+### 8. Write summary
+
+Write the confirmed summary to `comms/YYYY-MM-DD-daily.md`.
 
 Frontmatter (use author initials from CONVENTIONS.md):
 ```yaml
@@ -128,13 +132,13 @@ Key facts, decisions, context.
 
 Low-value items go in `## Misc / Low Priority` at the bottom.
 
-### 8. Update tracking
+### 9. Update tracking
 
 Add newly processed IDs to `comms/sync/processed-ids.json`. Update `last_sync`.
 
-### 9. Confirm and commit
+### 10. Commit
 
-Show the user a brief overview of the topics found. Ask for confirmation before writing. Commit with: `docs(comms): daily summary YYYY-MM-DD`
+Commit with: `docs(comms): daily summary YYYY-MM-DD`
 
 ## Rules
 
