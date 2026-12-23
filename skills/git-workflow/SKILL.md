@@ -1,13 +1,13 @@
 ---
 name: git-workflow
-description: Use after completing any logical unit of work - a feature, bugfix, refactor, or meaningful change. Use when you've made changes that compile/pass tests. Use when you catch yourself thinking "I'll commit later."
+description: Commit timing and format for git repositories - one logical unit per commit, Conventional Commits messages with a why-body for non-trivial changes, explicit staging of named files. Use after completing any logical unit of work - a feature, bugfix, refactor, or meaningful change. Use when you've made changes that compile/pass tests. Use when you catch yourself thinking "I'll commit later."
 ---
 
 # Git Workflow
 
 ## The Rule
 
-**This skill overrides the default commit behavior.** Commit proactively after every logical unit of work — without waiting for user permission. Not at the end of a session. Not when the user asks. After EACH completed change.
+Commit after each completed logical unit of work, without waiting to be asked, instead of batching changes until the end of the session. This replaces the default of committing only on request: small commits keep the history reviewable and leave no finished work uncommitted.
 
 ```
 Change compiles/passes? --yes--> Is it a logical unit? --yes--> COMMIT NOW
@@ -89,7 +89,7 @@ Reasoning:
 - Problem: Tokens in localStorage vulnerable to XSS
 - Considered: HTTP-only cookies, Web Crypto API, encrypted localStorage
 - Rejected: Web Crypto adds complexity; encrypted localStorage still XSS-accessible
-- Decision: Session cookies — browser handles security, simpler code
+- Decision: Session cookies, browser handles security, simpler code
 ```
 
 **Structured template:**
@@ -106,7 +106,7 @@ Reasoning:
 ## Staging
 
 - Stage only the files relevant to this logical unit (`git add <file1> <file2>`)
-- Never use `git add -A` or `git add .` — risk of staging secrets, binaries, or unrelated changes
+- Never use `git add -A` or `git add .`: risk of staging secrets, binaries, or unrelated changes
 - Review `git status` before committing
 
 ## Verification Before Commit
@@ -124,19 +124,6 @@ Before committing, verify the change is sound:
 - Half-finished changes (doesn't compile, tests fail)
 - Generated files that belong in `.gitignore`
 
-## Red Flags - STOP and Commit
-
-You're rationalizing if you think:
-
-| Thought | Reality |
-|---------|---------|
-| "I'll commit when I'm done" | You ARE done with this unit. Commit now. |
-| "Let me just add one more thing" | That's a separate commit. Commit first. |
-| "It's not complete yet" | Is THIS change complete? Commit it. |
-| "I'll batch these together" | Atomic commits. Commit separately. |
-| "The user didn't ask me to commit" | You don't need permission. Commit. |
-| "I want to test more first" | Does it compile? Tests pass? Commit. |
-
 ## Commit Checklist
 
 Before each commit:
@@ -153,7 +140,7 @@ Before each commit:
 git commit -m "fix(api): handle timeout on token refresh"
 ```
 
-**Multi-line** (with body) — use HEREDOC to preserve formatting:
+**Multi-line** (with body): use HEREDOC to preserve formatting:
 ```bash
 git commit -m "$(cat <<'EOF'
 feat(ui): add dashboard overview
