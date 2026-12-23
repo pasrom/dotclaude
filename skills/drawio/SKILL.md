@@ -163,14 +163,13 @@ Every diagram must have this structure:
   <root>
     <mxCell id="0"/>
     <mxCell id="1" parent="0"/>
-    <!-- Diagram cells go here with parent="1" -->
   </root>
 </mxGraphModel>
 ```
 
 - Cell `id="0"` is the root layer
 - Cell `id="1"` is the default parent layer
-- All diagram elements use `parent="1"` unless using multiple layers
+- All diagram elements follow cell `id="1"` inside `<root>` and use `parent="1"` unless using multiple layers
 
 ## XML reference
 
@@ -187,8 +186,8 @@ https://raw.githubusercontent.com/jgraph/drawio-mcp/main/shared/xml-reference.md
 | Edges not rendering | Edge mxCell is self-closing (no child mxGeometry element) | Every edge must have `<mxGeometry relative="1" as="geometry" />` as a child element |
 | File won't open after export | Incorrect file path or missing file association | Print the absolute file path so the user can open it manually |
 
-## CRITICAL: XML well-formedness
+## XML well-formedness
 
-- **NEVER include ANY XML comments (`<!-- -->`) in the output.** XML comments are strictly forbidden, they waste tokens, can cause parse errors, and serve no purpose in diagram XML.
+- Write no XML comments (`<!-- -->`): a `--` inside one makes the file invalid XML, and comments add nothing to the diagram.
 - Escape special characters in attribute values: `&amp;`, `&lt;`, `&gt;`, `&quot;`
 - Always use unique `id` values for each `mxCell`
